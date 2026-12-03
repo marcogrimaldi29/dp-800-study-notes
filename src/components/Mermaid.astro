@@ -17,11 +17,21 @@ interface Props {
 }
 
 const { code, caption } = Astro.props;
+
+// A stable id for the caption, derived from the diagram source, so the rendered
+// SVG can be named after it (see aria-labelledby below).
+let hash = 5381;
+for (const ch of code) hash = ((hash * 33) ^ ch.charCodeAt(0)) >>> 0;
+const captionId = `diagram-${hash.toString(36)}`;
 ---
 
 <figure class="figure">
-  <pre class="mermaid">{code.trim()}</pre>
-  {caption && <figcaption>{caption}</figcaption>}
+  {/* The diagram scrolls inside its own box, so the caption stays in view and
+      the scroller can be a keyboard-focusable region (see ScrollRegions.astro). */}
+  <div class="figure-scroll">
+    <pre class="mermaid">{code.trim()}</pre>
+  </div>
+  {caption && <figcaption id={captionId}>{caption}</figcaption>}
 </figure>
 
 <script>
@@ -118,6 +128,10 @@ const { code, caption } = Astro.props;
         const svg = n.querySelector('svg');
         const natural = svg?.viewBox?.baseVal?.width;
         if (svg && natural) svg.style.minWidth = `${Math.min(natural, 560)}px`;
+        // Name each diagram after its caption, so a screen reader announces what
+        // it shows rather than an unnamed graphic.
+        const caption = n.closest('figure')?.querySelector('figcaption');
+        if (caption?.id && svg) svg.setAttribute('aria-labelledby', caption.id);
       });
 
       // Rendering changes the page height by tens of thousands of pixels, which

@@ -4,7 +4,7 @@ import FluentIcon from '../components/FluentIcon.astro';
 import OnThisPage from '../components/OnThisPage.astro';
 import Pager from '../components/Pager.astro';
 import Sidebar from '../components/Sidebar.astro';
-import { SITE, pageBySlug } from '../data/site';
+import { SITE, accentStyle, pageBySlug } from '../data/site';
 import { absolute, href } from '../lib/urls';
 
 interface Props {
@@ -55,7 +55,7 @@ const schema = [
     {/* .page is an inner grid so the outline can sit beside the prose on wide
         screens and drop between the page head and the body on narrow ones,
         without the element existing twice in the DOM. */}
-    <main class="page" id="main" style={`--accent:${page.accent}`}>
+    <main class="page" id="main" style={accentStyle(page.accent)}>
       <header class="page-head">
         {/* "Home › Page", as on Microsoft Learn. */}
         <nav class="breadcrumb" aria-label="Breadcrumb">

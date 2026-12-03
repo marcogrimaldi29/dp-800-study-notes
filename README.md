@@ -37,7 +37,8 @@ exam-caveat callouts.
 - **Light and dark mode**, switched by the sunrise brand mark that rises into a full sun
 - **Platform flags** on every feature that differs between SQL Server 2025, Azure SQL and Fabric
 - **Diagrams** that follow the active theme, and syntax-highlighted T-SQL, JSON, XML and YAML samples
-- Designed for phones, tablets and laptops alike, with keyboard and screen-reader support
+- Designed for phones, tablets and laptops alike, with keyboard and screen-reader support — see the
+  [accessibility statement](.github/ACCESSIBILITY.md)
 
 ## 🤖 A Note on AI
 

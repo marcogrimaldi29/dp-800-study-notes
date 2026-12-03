@@ -313,7 +313,7 @@ FROM OPENJSON(JSON_VALUE(@response, '$.result.choices[0].message.content'), '$.r
   <Mermaid code={searchChoice} caption="Keyword search finds the words; vector search finds the meaning; hybrid gets both, which is why it usually wins on real catalogues with product codes and brand names." />
   <div class="table-wrap">
     <table class="tbl">
-      <thead><tr><th></th><th>Full-text</th><th>Vector</th><th>Hybrid</th></tr></thead>
+      <thead><tr><th><span class="visually-hidden">Aspect</span></th><th>Full-text</th><th>Vector</th><th>Hybrid</th></tr></thead>
       <tbody>
         <tr><td>Matches</td><td>Words, inflections, phrases, proximity</td><td>Meaning, synonyms, paraphrases, other languages</td><td>Both</td></tr>
         <tr><td>Misses</td><td>Synonyms ("parka" for "coat")</td><td>Exact codes, rare names, negations</td><td>Little — at the cost of two queries</td></tr>
@@ -357,7 +357,7 @@ FROM OPENJSON(JSON_VALUE(@response, '$.result.choices[0].message.content'), '$.r
   <h3 id="ann-or-enn">ANN or ENN</h3>
   <div class="table-wrap">
     <table class="tbl t-purple">
-      <thead><tr><th></th><th>ENN (exact, kNN)</th><th>ANN (approximate)</th></tr></thead>
+      <thead><tr><th><span class="visually-hidden">Aspect</span></th><th>ENN (exact, kNN)</th><th>ANN (approximate)</th></tr></thead>
       <tbody>
         <tr><td>How</td><td><code>TOP (k) … ORDER BY VECTOR_DISTANCE(…)</code> over every row</td><td><code>SELECT TOP (k) WITH APPROXIMATE … FROM VECTOR_SEARCH(…)</code> through a DiskANN index</td></tr>
         <tr><td>Recall</td><td>100% by definition</td><td>High, tunable by the engine; may miss a few true neighbours</td></tr>

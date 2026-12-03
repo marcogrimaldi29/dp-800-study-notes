@@ -4,9 +4,11 @@ import { Code } from 'astro:components';
 /**
  * Syntax-highlighted code with DP-700 v2's language chip.
  *
- * Highlighting is done by Shiki at build time with VS Code's own default themes,
- * light-plus and dark-plus — the look of the MSSQL extension candidates use —
- * so no highlighter ships to the browser. Both themes are emitted inline and
+ * Highlighting is done by Shiki at build time with GitHub's high-contrast light
+ * theme and its default dark theme, so no highlighter ships to the browser.
+ * VS Code's light-plus and dark-plus were the first choice, but several of
+ * their token colours fall below 4.5:1 on the site's code backgrounds; every
+ * token colour these two produce for the site's languages clears it. Both themes are emitted inline and
  * swapped by the `html[data-theme="dark"] .astro-code` rule in global.css, so
  * code follows the theme switcher rather than staying dark in both themes.
  */
@@ -24,5 +26,5 @@ const chip = label ?? (lang === 'sql' ? 'T-SQL' : lang);
 
 <div class="code-block">
   <span class="lang">{chip}</span>
-  <Code code={code.trim()} lang={lang as any} themes={{ light: 'light-plus', dark: 'dark-plus' }} />
+  <Code code={code.trim()} lang={lang as any} themes={{ light: 'github-light-high-contrast', dark: 'github-dark-default' }} />
 </div>

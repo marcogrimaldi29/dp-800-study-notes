@@ -28,17 +28,21 @@ const { isHome = false } = Astro.props;
 
 <ThemeToggle />
 
-{
-  !isHome && (
-    <a class="float-btn float-home" href={href('')} aria-label="Back to the home page">
-      <FluentIcon name="home" size={20} />
-    </a>
-  )
-}
+{/* A labelled landmark, so the two shortcuts aren't stray content outside one.
+    The buttons are fixed to the viewport, so the nav itself takes no space. */}
+<nav class="float-nav" aria-label="Page shortcuts">
+  {
+    !isHome && (
+      <a class="float-btn float-home" href={href('')} aria-label="Back to the home page">
+        <FluentIcon name="home" size={20} />
+      </a>
+    )
+  }
 
-<button type="button" class="float-btn float-top" id="back-to-top" aria-label="Back to top">
-  <FluentIcon name="arrow_up" size={20} />
-</button>
+  <button type="button" class="float-btn float-top" id="back-to-top" aria-label="Back to top">
+    <FluentIcon name="arrow_up" size={20} />
+  </button>
+</nav>
 
 <script>
   const buttons = Array.from(document.querySelectorAll<HTMLElement>('.float-btn'));

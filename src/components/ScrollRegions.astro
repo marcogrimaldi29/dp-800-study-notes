@@ -1,0 +1,72 @@
+---
+/**
+ * Makes sideways-scrolling tables and diagrams reachable by keyboard.
+ *
+ * Wide comparison tables and diagrams scroll horizontally on narrow screens.
+ * Without a tab stop, someone who can't use a mouse or touch has no way to
+ * scroll them (WCAG 2.1.1). Shiki's highlighted <pre> already has
+ * tabindex="0", so code blocks need no help.
+ *
+ * Only containers that actually overflow become focusable, so wide screens get
+ * no extra tab stops. Each one is labelled as a region after the table caption,
+ * the diagram's caption or the nearest heading, so a screen reader says what
+ * has received focus. A ResizeObserver keeps this right as the window is
+ * resized, the font loads or the sidebar folds, and every container is checked
+ * again once the diagrams have rendered, because Mermaid widens a diagram
+ * without resizing anything an observer would see.
+ */
+---
+
+<script>
+  import { EVT_DIAGRAMS } from '../lib/keys';
+
+  const SELECTOR = '.table-wrap, .figure-scroll';
+
+  function nearestHeading(el: HTMLElement): string {
+    let heading = '';
+    for (const h of document.querySelectorAll<HTMLElement>('main h2, main h3')) {
+      if (!(h.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) break;
+      heading = h.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+    }
+    return heading;
+  }
+
+  function label(el: HTMLElement): string {
+    if (el.matches('.figure-scroll')) {
+      const caption = el.closest('figure')?.querySelector('figcaption')?.textContent?.trim();
+      if (caption) return `Diagram: ${caption}`;
+      const heading = nearestHeading(el);
+      return heading ? `Diagram: ${heading}` : 'Diagram';
+    }
+
+    const caption = el.querySelector('caption')?.textContent?.trim();
+    if (caption) return caption;
+    const heading = nearestHeading(el);
+    return heading ? `Table: ${heading}` : 'Table';
+  }
+
+  function update(el: HTMLElement) {
+    const scrolls = el.scrollWidth > el.clientWidth + 1;
+    const managed = 'scrollRegion' in el.dataset;
+
+    if (scrolls && !managed && !el.hasAttribute('tabindex')) {
+      el.dataset.scrollRegion = '';
+      el.tabIndex = 0;
+      el.setAttribute('role', 'region');
+      el.setAttribute('aria-label', label(el));
+    } else if (!scrolls && managed) {
+      delete el.dataset.scrollRegion;
+      el.removeAttribute('tabindex');
+      el.removeAttribute('role');
+      el.removeAttribute('aria-label');
+    }
+  }
+
+  const observer = new ResizeObserver((entries) => {
+    for (const entry of entries) update(entry.target as HTMLElement);
+  });
+
+  const all = Array.from(document.querySelectorAll<HTMLElement>(SELECTOR));
+  for (const el of all) observer.observe(el);
+  window.addEventListener(EVT_DIAGRAMS, () => all.forEach(update));
+</script>
