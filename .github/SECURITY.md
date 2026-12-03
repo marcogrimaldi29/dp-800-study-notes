@@ -54,7 +54,8 @@ instead, starting it with **"Security: DP-800 Study Notes"** so it's easy to spo
 - **Automated scanner output** with no demonstrated impact on this site.
 - **An insecure pattern in the notes**, such as a T-SQL sample that builds dynamic SQL by concatenating user input, or
   a connection string that uses SQL authentication where Microsoft Entra passwordless access would be safer. That's a
-  content issue, so it's welcome as a public issue — see the [contributing guide](CONTRIBUTING.md).
+  content issue, so it's welcome as a public issue — see the
+  [contributing guide](https://github.com/marcogrimaldi29/dp-800-study-notes/blob/main/.github/CONTRIBUTING.md).
 
 ## ⏱️ What to Expect
 
@@ -62,5 +63,5 @@ I maintain this repo on my own, so responses are best effort. I'll confirm I've 
 in the private report while I look into it, and let you know when it's fixed. If you'd like to be credited, say so and
 I'll credit you in the security advisory or the fix.
 
-Dependabot alerts are turned on for this repo, so known vulnerabilities in dependencies are usually flagged without a
-report.
+Dependabot alerts and security updates are turned on for this repo, so known vulnerabilities in dependencies are usually
+picked up and patched without a report.
