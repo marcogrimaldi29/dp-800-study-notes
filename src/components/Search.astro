@@ -1,5 +1,5 @@
 ---
-import { PAGES } from '../data/site';
+import { PAGES, accentStyle } from '../data/site';
 import { href } from '../lib/urls';
 import FluentIcon from './FluentIcon.astro';
 
@@ -20,7 +20,7 @@ import FluentIcon from './FluentIcon.astro';
 const seed = PAGES.map((p) => ({
   url: href(p.slug),
   label: p.label,
-  accent: p.accent,
+  style: accentStyle(p.accent),
 }));
 ---
 
@@ -44,12 +44,16 @@ const seed = PAGES.map((p) => ({
         aria-controls="search-results"
         aria-autocomplete="list"
       />
-      <button type="button" class="sm-close" id="search-close" aria-label="Close search">Esc</button>
+      <!-- The name starts with the visible "Esc", so speech users can say what they see. -->
+      <button type="button" class="sm-close" id="search-close" aria-label="Esc, close search">Esc</button>
     </div>
 
     <p class="sm-status" id="search-status" role="status" aria-live="polite"></p>
 
-    <ul class="sm-results" id="search-results" role="listbox" aria-label="Search results"></ul>
+    <!-- Each result's link is itself the option, so there is no control nested
+         inside another. Focus stays in the field and the arrow keys move the
+         selection, so the list and its links are kept out of the Tab order. -->
+    <ul class="sm-results" id="search-results" role="listbox" aria-label="Search results" tabindex="-1"></ul>
 
     <div class="sm-foot">
       <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
@@ -65,12 +69,13 @@ const seed = PAGES.map((p) => ({
   interface Page {
     url: string;
     label: string;
-    accent: string;
+    /** --accent and --accent-text for the page, from accentStyle(). */
+    style: string;
   }
   interface Record {
     url: string;
     label: string;
-    accent: string;
+    style: string;
     heading: string;
     hash: string;
     text: string;
@@ -117,7 +122,7 @@ const seed = PAGES.map((p) => ({
         out.push({
           url: page.url,
           label: page.label,
-          accent: page.accent,
+          style: page.style,
           heading: heading || page.label,
           hash,
           text: t,
@@ -240,16 +245,16 @@ const seed = PAGES.map((p) => ({
     }
 
     function setActive(next: number) {
-      const items = Array.from(list!.querySelectorAll<HTMLLIElement>('.sm-hit'));
+      const items = Array.from(list!.querySelectorAll<HTMLAnchorElement>('.sm-hit > a'));
       if (!items.length) return;
       active = (next + items.length) % items.length;
-      items.forEach((li, i) => {
+      items.forEach((a, i) => {
         const on = i === active;
-        li.classList.toggle('active', on);
-        li.setAttribute('aria-selected', String(on));
+        a.classList.toggle('active', on);
+        a.setAttribute('aria-selected', String(on));
         if (on) {
-          li.scrollIntoView({ block: 'nearest' });
-          input!.setAttribute('aria-activedescendant', li.id);
+          a.scrollIntoView({ block: 'nearest' });
+          input!.setAttribute('aria-activedescendant', a.id);
         }
       });
     }
@@ -287,13 +292,15 @@ const seed = PAGES.map((p) => ({
       hits.forEach((rec, i) => {
         const li = document.createElement('li');
         li.className = 'sm-hit';
-        li.id = `sm-hit-${i}`;
-        li.setAttribute('role', 'option');
-        li.setAttribute('aria-selected', 'false');
-        li.style.setProperty('--accent', rec.accent);
+        li.setAttribute('role', 'none');
+        li.setAttribute('style', rec.style);
 
         const a = document.createElement('a');
         a.href = rec.url + rec.hash;
+        a.id = `sm-hit-${i}`;
+        a.tabIndex = -1;
+        a.setAttribute('role', 'option');
+        a.setAttribute('aria-selected', 'false');
 
         const crumb = document.createElement('span');
         crumb.className = 'sm-crumb';
@@ -353,7 +360,7 @@ const seed = PAGES.map((p) => ({
         e.preventDefault();
         setActive(active - 1);
       } else if (e.key === 'Enter') {
-        const link = list!.querySelector<HTMLAnchorElement>('.sm-hit.active a');
+        const link = list!.querySelector<HTMLAnchorElement>('.sm-hit > a.active');
         if (link) {
           e.preventDefault();
           close();

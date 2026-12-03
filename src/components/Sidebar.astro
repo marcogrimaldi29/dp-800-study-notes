@@ -1,5 +1,5 @@
 ---
-import { GROUP_LABELS, GROUP_ORDER, PAGES, SITE } from '../data/site';
+import { GROUP_LABELS, GROUP_ORDER, PAGES, SITE, accentStyle } from '../data/site';
 import { href } from '../lib/urls';
 import FluentIcon from './FluentIcon.astro';
 
@@ -62,7 +62,7 @@ const groups = GROUP_ORDER.map((group) => ({
             <a
               class="sb-link"
               href={href(p.slug)}
-              style={`--accent:${p.accent}`}
+              style={accentStyle(p.accent)}
               aria-current={p.slug === current ? 'page' : undefined}
               title={p.label}
             >
@@ -112,23 +112,49 @@ const groups = GROUP_ORDER.map((group) => ({
   /* ---------- drawer (small screens) ---------- */
   const closeBtn = document.getElementById('sb-close');
 
-  function setDrawer(open: boolean) {
+  // Everything the open drawer covers. Making it inert keeps Tab inside the
+  // drawer, so focus never lands on a link hidden behind it (WCAG 2.4.11), and
+  // screen readers stop announcing the page underneath.
+  const behind = () =>
+    Array.from(
+      document.querySelectorAll<HTMLElement>('.skip-link, .site-header, #main, .site-footer, .float-nav, .float-theme'),
+    );
+
+  function setInert(on: boolean) {
+    behind().forEach((el) => (el.inert = on));
+  }
+
+  function setDrawer(open: boolean, restoreFocus = true) {
     if (!layout) return;
     layout.setAttribute('data-drawer', open ? 'open' : 'closed');
     openBtn?.setAttribute('aria-expanded', String(open));
     if (backdrop) backdrop.tabIndex = open ? 0 : -1;
     // Stop the page behind the drawer from scrolling under the reader's finger.
     document.documentElement.classList.toggle('drawer-open', open);
+    setInert(open);
     if (open) sidebar?.querySelector<HTMLElement>('.sb-link')?.focus();
-    else openBtn?.focus();
+    else if (restoreFocus) openBtn?.focus();
   }
 
-  openBtn?.addEventListener('click', () => setDrawer(layout?.getAttribute('data-drawer') !== 'open'));
+  const isOpen = () => layout?.getAttribute('data-drawer') === 'open';
+
+  openBtn?.addEventListener('click', () => setDrawer(!isOpen()));
   closeBtn?.addEventListener('click', () => setDrawer(false));
   backdrop?.addEventListener('click', () => setDrawer(false));
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && layout?.getAttribute('data-drawer') === 'open') setDrawer(false);
+    if (e.key === 'Escape' && isOpen()) setDrawer(false);
   });
+  // The search shortcuts open a dialog that lives in the (inert) header, so
+  // close the drawer first. Capture phase runs this before search's handler,
+  // which then moves focus into the search field.
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      const shortcut = ((e.key === 'k' || e.key === 'K') && (e.ctrlKey || e.metaKey)) || e.key === '/';
+      if (shortcut && isOpen()) setDrawer(false, false);
+    },
+    { capture: true },
+  );
   // Following a link inside the drawer should close it.
   const narrow = window.matchMedia('(max-width: 980px)');
   sidebar?.querySelectorAll('a').forEach((a) =>
@@ -139,12 +165,7 @@ const groups = GROUP_ORDER.map((group) => ({
   // Widening the window past the breakpoint docks the rail again, so an open
   // drawer must not leave the page frozen behind it.
   narrow.addEventListener('change', (e) => {
-    if (!e.matches && layout?.getAttribute('data-drawer') === 'open') {
-      layout.setAttribute('data-drawer', 'closed');
-      openBtn?.setAttribute('aria-expanded', 'false');
-      if (backdrop) backdrop.tabIndex = -1;
-      document.documentElement.classList.remove('drawer-open');
-    }
+    if (!e.matches && isOpen()) setDrawer(false, false);
   });
 </script>
 

@@ -28,10 +28,12 @@
   --ms-orange: #d83b01;
   --ms-red: #d13438;
 
-  /* Text-safe variants of the palette for titles on tinted backgrounds. */
-  --amber-text: #946200;
+  /* Text-safe variants of the palette for titles on tinted backgrounds. Each
+     keeps 4.5:1 on its own tint, and on the page where a background cloud
+     drifts underneath. */
+  --amber-text: #855800;
   --purple-text: #5c2d91;
-  --green-text: #107c10;
+  --green-text: #0d670d;
   --orange-text: #c23400;
   --teal-text: #0d7d72;
 
@@ -46,7 +48,10 @@
   --border-strong: #cdd6e4;
   --text: #1b1f27;
   --text-soft: #4a5160;
-  --text-muted: #6a7180;
+  --text-muted: #5f6673;
+  /* Link text: a shade darker than the brand blue, so links on the page keep
+     4.5:1 even when the blue background cloud drifts under them. */
+  --link: #0e67b4;
 
   --shadow-sm: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
   --shadow-md: 0 4px 12px rgba(16, 24, 40, .08), 0 2px 4px rgba(16, 24, 40, .04);
@@ -67,6 +72,19 @@
   --s5: #0e8ba8;   /* Vectors & RAG            */
   --s6: #0f6cbd;   /* Configuration reference  */
   --s7: #b38600;   /* Exam tips                */
+
+  /* Text-safe shades of the accents, for kickers, badges, numbers and search
+     crumbs. The bright accents above stay on stripes, bars and tints. Each
+     keeps 4.5:1 on white, on surface-2, on the selected search result and on
+     the page under a background cloud. site.ts maps var(--sN) to var(--sN-text). */
+  --s0-text: #0f69b7;
+  --s1-text: #5c2d91;
+  --s2-text: #0c746a;
+  --s3-text: #be3401;
+  --s4-text: #c0255b;
+  --s5-text: #0b7188;
+  --s6-text: #0f69b7;
+  --s7-text: #836200;
 
   /* --- Shape and rhythm ----------------------------------------------- */
   --radius: 12px;
@@ -104,6 +122,7 @@ html[data-theme="dark"] {
 
   --ms-blue: #3d9ae8;
   --ms-blue-light: #6bb4ef;
+  --link: #3d9ae8;
 
   --amber-text: #ffb900;
   --purple-text: #c79bf0;
@@ -127,6 +146,17 @@ html[data-theme="dark"] {
   --s5: #22b8cf;
   --s6: #3d9ae8;
   --s7: #e0a800;
+
+  /* The dark accents are already light enough for text, except Advanced
+     T-SQL's pink on the selected search result. */
+  --s0-text: var(--s0);
+  --s1-text: var(--s1);
+  --s2-text: var(--s2);
+  --s3-text: var(--s3);
+  --s4-text: #e95d8e;
+  --s5-text: var(--s5);
+  --s6-text: var(--s6);
+  --s7-text: var(--s7);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -155,8 +185,19 @@ body {
   overflow-x: hidden;
 }
 
-a { color: var(--ms-blue); text-decoration: none; }
+a { color: var(--link); text-decoration: none; }
 a:hover { text-decoration: underline; }
+/* Links inside running text are underlined, so they never stand out by colour
+   alone (WCAG 1.4.1). Navigation, cards, buttons and the pager keep their
+   own, unmistakable shapes and stay plain. */
+.content p a, .content li a, .content dd a, .content td a,
+.callout a, .issue-note a, .lead a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.content p a:hover, .content li a:hover, .content dd a:hover, .content td a:hover,
+.callout a:hover, .issue-note a:hover, .lead a:hover { text-decoration-thickness: 2px; }
 img { max-width: 100%; }
 
 /* Fluent's focus ring: a solid brand outline, always visible on keyboard focus. */
@@ -336,12 +377,12 @@ img { max-width: 100%; }
   transition: background var(--fast);
 }
 .sm-hit a:hover { text-decoration: none; background: var(--surface-3); }
-.sm-hit.active a { background: color-mix(in srgb, var(--ms-blue) 10%, transparent); }
-.sm-hit.active a::before {
+.sm-hit a.active { background: color-mix(in srgb, var(--ms-blue) 10%, transparent); }
+.sm-hit a.active::before {
   content: ""; position: absolute; left: 3px; top: 10px; bottom: 10px;
   width: 3px; border-radius: 3px; background: var(--ms-blue);
 }
-.sm-crumb { display: block; font-size: 12px; font-weight: 600; color: var(--accent, var(--ms-blue)); margin-bottom: 1px; }
+.sm-crumb { display: block; font-size: 12px; font-weight: 600; color: var(--accent-text, var(--link)); margin-bottom: 1px; }
 .sm-title { display: block; font-weight: 600; font-size: 14px; line-height: 1.4; }
 .sm-snippet {
   margin-top: 2px; font-size: 13px; line-height: 1.5; color: var(--text-soft);
@@ -349,7 +390,7 @@ img { max-width: 100%; }
 }
 .sm-results mark {
   background: color-mix(in srgb, var(--ms-amber) 38%, transparent);
-  color: inherit; border-radius: 3px; padding: 0 1px;
+  color: var(--text); border-radius: 3px; padding: 0 1px;
 }
 .sm-foot {
   display: flex; gap: 16px; flex-wrap: wrap;
@@ -574,7 +615,7 @@ html[data-theme="light"] .theme-toggle .sun-icon .horizon { opacity: 0; }
 .pill.p-teal   { --pill: var(--fabric-teal); --pill-text: var(--teal-text); }
 .pill.p-orange { --pill: var(--ms-orange);  --pill-text: var(--orange-text); }
 .pill.p-red    { --pill: var(--ms-red);     --pill-text: var(--ms-red); }
-.pill.p-accent { --pill: var(--accent, var(--ms-blue)); --pill-text: var(--accent, var(--ms-blue)); }
+.pill.p-accent { --pill: var(--accent, var(--ms-blue)); --pill-text: var(--accent-text, var(--link)); }
 .pill.p-gray   { color: var(--text-soft); background: var(--surface-3); }
 
 /* Neutral counter pills, as Fluent uses for counts beside navigation entries. */
@@ -631,7 +672,7 @@ html[data-theme="light"] .theme-toggle .sun-icon .horizon { opacity: 0; }
 }
 .otp-list a:hover { color: var(--text); text-decoration: none; }
 .otp-list a.otp-h3 { padding-left: 18px; font-size: 12.5px; }
-.otp-list a.active { color: var(--ms-blue); font-weight: 600; }
+.otp-list a.active { color: var(--link); font-weight: 600; }
 
 /* The marker slides between entries rather than snapping, which is what makes
    the outline feel like one continuous position indicator. */
@@ -644,18 +685,21 @@ html[data-theme="light"] .theme-toggle .sun-icon .horizon { opacity: 0; }
 }
 
 /* ===================== Hero (home) ===================== */
-/* The Fabric hero banner. White text on a gradient keeps the deep light-theme
-   stops in both themes, so it passes AA in dark mode too. */
+/* The Fabric hero banner: Microsoft blue into Fabric teal and cyan, in shades
+   deep enough that white text keeps 4.5:1 at every width in both themes, with
+   the glow, the stripes and the watermark all counted in. The eyebrow and the
+   chips sit on a navy tint rather than a white one, which would lift the
+   background towards the text. */
 .hero {
   position: relative; overflow: hidden;
   border-radius: var(--radius-hero); padding: 52px 44px;
-  background: linear-gradient(125deg, #0b3d6e, #0f6cbd 45%, #0d7d72 85%, #00b7c3);
+  background: linear-gradient(125deg, #0b3d6e, #0c5594 45%, #0a6158 85%, #07666f);
   color: #fff; box-shadow: var(--shadow-lg); margin-bottom: 30px;
 }
 .hero::after {
   content: ""; position: absolute; inset: 0; z-index: 0; opacity: .25; pointer-events: none;
   background-image:
-    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, .4), transparent 35%),
+    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, .22), transparent 35%),
     repeating-linear-gradient(135deg, rgba(255, 255, 255, .06) 0 2px, transparent 2px 22px);
 }
 /* The sunrise mark as a faint white watermark. */
@@ -671,15 +715,16 @@ html[data-theme="light"] .theme-toggle .sun-icon .horizon { opacity: 0; }
 .hero .eyebrow {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em;
-  background: rgba(255, 255, 255, .18); padding: 5px 13px; border-radius: 999px; margin-bottom: 16px;
+  background: rgba(4, 24, 47, .32); border: 1px solid rgba(255, 255, 255, .24);
+  padding: 5px 13px; border-radius: 999px; margin-bottom: 16px;
 }
 .hero h1 { margin: 0 0 12px; font-size: 2.5rem; line-height: 1.1; font-weight: 700; letter-spacing: -.5px; color: #fff; }
-.hero p { margin: 0; font-size: 1.1rem; max-width: 720px; color: rgba(255, 255, 255, .94); }
+.hero p { margin: 0; font-size: 1.1rem; max-width: 720px; color: #fff; }
 .hero p strong { color: #fff; }
 .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 .hero-meta span {
   display: inline-flex; align-items: center; gap: 7px;
-  background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .24);
+  background: rgba(4, 24, 47, .35); border: 1px solid rgba(255, 255, 255, .24);
   padding: 6px 13px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
 }
 .hero-meta .fluent-icon { width: 16px; height: 16px; }
@@ -702,7 +747,7 @@ html[data-theme="light"] .theme-toggle .sun-icon .horizon { opacity: 0; }
 .page-head .kicker {
   display: inline-flex; align-items: center; gap: 6px;
   font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-  color: var(--accent, var(--ms-blue));
+  color: var(--accent-text, var(--link));
 }
 .page-head h1 { margin: 4px 0 8px; font-size: 2rem; line-height: 1.18; font-weight: 700; }
 .page-head .lead { margin: 0; max-width: 780px; }
@@ -717,7 +762,7 @@ html[data-theme="light"] .theme-toggle .sun-icon .horizon { opacity: 0; }
   margin: 44px 0 14px; padding-bottom: 8px;
   border-bottom: 2px solid var(--border);
 }
-.content h2 .num { color: var(--accent, var(--ms-blue)); font-weight: 800; margin-right: 8px; }
+.content h2 .num { color: var(--accent-text, var(--link)); font-weight: 800; margin-right: 8px; }
 .content h3 { font-size: 1.18rem; font-weight: 700; margin: 30px 0 10px; color: var(--text); }
 .content h4 { font-size: 1.02rem; font-weight: 700; margin: 22px 0 8px; color: var(--text-soft); }
 .content p { margin: 0 0 16px; }
@@ -780,13 +825,13 @@ html[data-theme="dark"] pre code { color: inherit; }
 }
 .nav-card .nc-badge {
   font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-  color: var(--accent, var(--ms-blue));
+  color: var(--accent-text, var(--link));
 }
 .nav-card h3 { margin: 0 0 8px; font-size: 1.1rem; line-height: 1.35; color: var(--text); }
 .nav-card p { margin: 0 0 14px; color: var(--text-soft); font-size: .92rem; line-height: 1.55; flex: 1; }
 .nav-card .nc-foot {
   display: inline-flex; align-items: center; gap: 6px;
-  font-size: .84rem; color: var(--ms-blue); font-weight: 600;
+  font-size: .84rem; color: var(--link); font-weight: 600;
 }
 
 /* ===================== Skills at a glance ===================== */
@@ -795,7 +840,7 @@ html[data-theme="dark"] pre code { color: inherit; }
 .weight-row .wr-name { font-weight: 600; color: var(--text); }
 .weight-row .wr-name a { color: inherit; }
 .weight-row .wr-name a:hover { color: var(--ms-blue); }
-.weight-row .wr-pct { font-weight: 700; color: var(--accent, var(--ms-blue)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.weight-row .wr-pct { font-weight: 700; color: var(--accent-text, var(--link)); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .progress { height: 12px; background: var(--surface-3); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
 .progress > span {
   display: block; height: 100%; width: 0; border-radius: 999px;
@@ -810,7 +855,7 @@ html[data-theme="dark"] pre code { color: inherit; }
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 18px; text-align: center; box-shadow: var(--shadow-sm);
 }
-.stat .s-num { font-size: 1.8rem; font-weight: 800; line-height: 1; color: var(--accent, var(--ms-blue)); }
+.stat .s-num { font-size: 1.8rem; font-weight: 800; line-height: 1; color: var(--accent-text, var(--link)); }
 .stat .s-lbl { font-size: .84rem; color: var(--text-soft); margin-top: 8px; line-height: 1.4; }
 
 /* ===================== Callouts ===================== */
@@ -869,8 +914,10 @@ table.tbl .pill { font-size: 11.5px; }
 /* DP-700 v2's bordered diagram card with an italic caption below. */
 .figure {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 18px; margin: 20px 0; overflow-x: auto; box-shadow: var(--shadow-sm);
+  padding: 18px; margin: 20px 0; box-shadow: var(--shadow-sm);
 }
+/* The diagram scrolls inside its own box, under a caption that stays put. */
+.figure-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 /* Before Mermaid runs, the definition is shown as muted monospace so the
    figure degrades to something readable rather than an empty frame. */
 .figure pre.mermaid {
@@ -884,14 +931,15 @@ table.tbl .pill { font-size: 11.5px; }
 }
 /* Centred with auto margins rather than flex, so a diagram wider than its
    figure (see the min-width set in Mermaid.astro) overflows to the right and
-   stays fully reachable by horizontal scrolling. */
+   stays fully reachable by horizontal scrolling inside .figure-scroll. */
 .figure pre.mermaid[data-processed] svg { display: block; margin: 0 auto; }
 .figure figcaption { font-size: .84rem; color: var(--text-soft); margin-top: 10px; text-align: center; font-style: italic; }
 .figure svg { max-width: 100%; height: auto; }
 
 /* ===================== Code ===================== */
 /* Code blocks on a bordered surface with DP-700 v2's language chip,
-   highlighted by Shiki with VS Code's light-plus and dark-plus themes. */
+   highlighted by Shiki with GitHub's high-contrast light and default dark
+   themes (see CodeBlock.astro). */
 .code-block { position: relative; margin: 16px 0; }
 .code-block .lang {
   position: absolute; top: 8px; right: 10px; z-index: 1;
@@ -921,7 +969,9 @@ dl.terms { margin: 16px 0; }
 dl.terms dt { font-weight: 700; color: var(--text); margin-top: 12px; }
 dl.terms dd { margin: 2px 0 0; color: var(--text-soft); }
 
-/* DP-700 v2's numbered steps: 30px circles in the page accent. */
+/* DP-700 v2's numbered steps: 30px circles in the page accent. Light theme
+   uses the accent's text shade behind a white number; the dark accents are too
+   light for white, so there the number takes the page's near-black instead. */
 ol.steps { counter-reset: step; list-style: none; padding-left: 0; }
 ol.steps > li { position: relative; padding-left: 44px; margin: 14px 0; min-height: 30px; }
 ol.steps > li::before {
@@ -930,8 +980,9 @@ ol.steps > li::before {
   width: 30px; height: 30px; border-radius: 50%;
   display: grid; place-items: center;
   font-size: .9rem; font-weight: 700; color: #fff;
-  background: var(--accent, var(--ms-blue));
+  background: var(--accent-text, var(--link));
 }
+html[data-theme="dark"] ol.steps > li::before { color: var(--bg); background: var(--accent, var(--ms-blue)); }
 
 /* Checklists with Fluent's empty checkbox squares. */
 ul.checklist { list-style: none; padding-left: 0; margin: 0; }
@@ -1083,7 +1134,7 @@ html[data-theme="dark"] .float-top {
 .footer-inner { max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; gap: 30px 44px; }
 .footer-col { flex: 1 1 200px; min-width: 0; }
 .footer-col-author { flex: 2.2 1 320px; }
-.footer-inner h5 {
+.footer-inner .footer-heading {
   font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em;
   color: var(--text-muted); margin: 0 0 12px;
 }
@@ -1133,7 +1184,7 @@ html[data-theme="dark"] .float-top {
 .issue-note .fluent-icon { color: var(--ms-blue); margin-top: 2px; }
 .issue-note strong { color: var(--text); }
 /* Inline links inside the banners: undo the footer's block-link styling. */
-.footer-inner .issue-note a { display: inline; padding: 0; font-size: inherit; color: var(--ms-blue); font-weight: 600; }
+.footer-inner .issue-note a { display: inline; padding: 0; font-size: inherit; color: var(--link); font-weight: 600; }
 /* Buttons grow to fill their row, so however they wrap the rows end flush.
    Same pairing as the support callout on marcogrimaldi29.com. */
 .support-actions { display: flex; flex-wrap: wrap; gap: 8px; }

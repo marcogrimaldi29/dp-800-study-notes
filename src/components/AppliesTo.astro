@@ -64,6 +64,7 @@ const items = (
       <span class={`pill ${i.cls}`} title={`${i.name}: ${i.word}`}>
         <FluentIcon name={i.icon} size={16} />
         {i.name}
+        {i.word === 'GA' && <span class="visually-hidden">(GA)</span>}
         {i.word === 'Preview' && <span>· preview</span>}
         {i.word === 'Not available' && <span class="visually-hidden">(not available)</span>}
       </span>
